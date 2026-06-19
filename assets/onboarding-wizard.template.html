@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent onboarding</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.5.0/tabler-icons.min.css">
+</head>
+<body>
+<style>
+  .aow, .aow *{box-sizing:border-box}
+  .aow{--ink:#241F33;--muted:#6B6480;--hint:#9A93AC;--line:#ECE8F2;--line2:#DCD6E8;--surface:#FFFFFF;--canvas:#F7F4FB;
+       --accent:#7A5CE0;--accent2:#6446C9;--accent-soft:#F1ECFC;--accent-line:#D9CEF6;
+       --teal:#1D9E75;--teal-soft:#E3F5EE;--teal-ink:#0F6E56;--amber-soft:#FBF1DD;--amber-ink:#8A5A0B;--r:14px;--r-lg:18px;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#241F33;max-width:680px;margin:0 auto}
+  .aow .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .aow .app{background:var(--surface);border:0.5px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+  .aow .top{padding:16px 22px 13px;border-bottom:0.5px solid var(--line)}
+  .aow .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .aow .brand{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--accent2)} .aow .brand i{font-size:18px}
+  .aow .pct{font-size:13px;color:var(--muted)} .aow .pct b{color:var(--accent);font-weight:500}
+  .aow .bar{height:7px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden}
+  .aow .bar > i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s ease}
+  .aow .hero{display:flex;gap:14px;align-items:center;padding:18px 22px;background:var(--accent-soft);border-bottom:0.5px solid var(--line)}
+  .aow .avwrap{flex:none}
+  .aow .speech{position:relative;background:#fff;border:0.5px solid var(--accent-line);border-radius:var(--r);padding:11px 14px;font-size:13.5px;color:var(--ink);line-height:1.5}
+  .aow .speech:before{content:"";position:absolute;left:-7px;top:18px;width:12px;height:12px;background:#fff;border-left:0.5px solid var(--accent-line);border-bottom:0.5px solid var(--accent-line);transform:rotate(45deg)}
+  .aow .speech .who{display:block;font-size:11.5px;color:var(--accent);font-weight:500;margin-bottom:2px}
+  .aow .stage{padding:20px 22px}
+  .aow h1.q{font-size:20px;font-weight:500;margin:0 0 6px;letter-spacing:-.01em;color:var(--ink)}
+  .aow p.sub{font-size:13.5px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+  .aow .opts{display:grid;gap:9px} .aow .opts.two{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .aow .opt{display:flex;align-items:center;gap:11px;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:11px 13px;cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink)}
+  .aow .opt:hover{border-color:var(--accent-line);background:#FCFAFE}
+  .aow .opt .ic{width:36px;height:36px;border-radius:10px;background:var(--canvas);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--accent2);flex:none}
+  .aow .opt .ti-tt{font-size:14.5px;font-weight:500;line-height:1.3} .aow .opt .ti-ds{font-size:12px;color:var(--muted);line-height:1.4;margin-top:1px}
+  .aow .opt .pick{margin-left:auto;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+  .aow .opt[data-on="1"]{border-color:var(--accent);background:var(--accent-soft)} .aow .opt[data-on="1"] .ic{background:#fff;color:var(--accent)} .aow .opt[data-on="1"] .pick{background:var(--accent);border-color:var(--accent)}
+  .aow .opt[data-on="0"] .pick i{display:none}
+  .aow .field{margin:0 0 16px} .aow .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .aow .field input{width:100%;height:44px;border:1.5px solid var(--line);border-radius:var(--r);padding:0 14px;font-size:15px;font-family:inherit;color:var(--ink);background:var(--surface)}
+  .aow .field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .aow .note{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--muted);background:var(--canvas);border-radius:var(--r);padding:10px 13px;margin-top:13px;line-height:1.5}
+  .aow .note i{color:var(--accent);font-size:16px;flex:none;margin-top:1px} .aow .note.safe{background:var(--amber-soft)} .aow .note.safe i{color:var(--amber-ink)}
+  .aow .dial{margin:6px 0 4px} .aow .dial input[type=range]{width:100%;accent-color:var(--accent);height:7px}
+  .aow .ticks{display:flex;justify-content:space-between;margin-top:8px} .aow .ticks span{font-size:11.5px;color:var(--hint);text-align:center;flex:1} .aow .ticks span.on{color:var(--accent2);font-weight:500}
+  .aow .lvlcard{margin-top:15px;border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:var(--r);padding:13px}
+  .aow .lvlcard .lv{font-size:12px;color:var(--accent);font-weight:500} .aow .lvlcard .lt{font-size:15.5px;font-weight:500;margin:2px 0 4px;color:var(--accent2)} .aow .lvlcard .ld{font-size:12.5px;color:var(--muted);line-height:1.55}
+  .aow .rec{display:inline-block;font-size:11px;color:var(--teal-ink);background:var(--teal-soft);border-radius:99px;padding:2px 8px;margin-left:6px}
+  .aow .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-top:0.5px solid var(--line);background:#FDFCFE}
+  .aow button.btn{font-family:inherit;font-size:14px;font-weight:500;border-radius:var(--r);padding:10px 18px;cursor:pointer;border:1.5px solid var(--line2);background:#fff;color:var(--ink);transition:.15s} .aow button.btn:hover{background:var(--canvas)}
+  .aow button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff} .aow button.btn.primary:hover{filter:brightness(.93)}
+  .aow button.btn.ghost{border-color:transparent;color:var(--muted)} .aow button.btn:disabled{opacity:.45;cursor:not-allowed} .aow button.btn i{vertical-align:-2px}
+  .aow .center{text-align:center;padding:8px 0 4px}
+  .aow .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:420px;margin:18px auto 0}
+  .aow .scell{background:var(--canvas);border-radius:var(--r);padding:10px 8px;text-align:center}
+  .aow .scell .sv{font-size:16px;font-weight:500;color:var(--accent2)} .aow .scell .sk{font-size:11px;color:var(--muted);margin-top:2px}
+  .aow .badge-hire{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--teal-ink);background:var(--teal-soft);border-radius:99px;padding:4px 11px}
+  .aow .arche{font-size:12.5px;color:var(--accent);font-weight:500;margin-top:10px}
+  .aow .pname{font-size:22px;font-weight:500;margin:2px 0 2px;color:var(--ink)}
+  .aow .pquote{font-size:13.5px;color:var(--muted);font-style:italic;margin:0 auto 4px;max-width:420px;line-height:1.6}
+  .aow .bars{max-width:440px;margin:16px auto 0;text-align:left}
+  .aow .brow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .aow .brow .bl{font-size:12.5px;color:var(--muted);width:96px;flex:none}
+  .aow .btrack{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden} .aow .btrack > i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .aow .brow .bv{font-size:12px;color:var(--accent2);width:30px;text-align:right;flex:none}
+  .aow .sheet2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;max-width:460px;margin:16px auto 0;text-align:left}
+  .aow .cell{background:var(--canvas);border-radius:var(--r);padding:10px 12px} .aow .cell .k{font-size:11px;color:var(--hint);margin-bottom:2px} .aow .cell .v{font-size:13.5px;font-weight:500;color:var(--ink)}
+  .aow .mission{max-width:460px;margin:13px auto 0;border:1.5px solid var(--teal);background:var(--teal-soft);border-radius:var(--r);padding:13px;text-align:left}
+  .aow .mission .k{font-size:12px;color:var(--teal-ink);font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:6px} .aow .mission .v{font-size:14.5px;color:var(--ink)}
+  @media(max-width:520px){.aow .stage{padding:18px}}
+</style>
+<div class="aow">
+  <h2 class="sr-only">Interactive agent onboarding wizard: name the agent, choose its persona, connect knowledge, pick skills and tools, set its autonomy level, and choose a first task.</h2>
+  <div class="app">
+    <div class="top">
+      <div class="toprow">
+        <div class="brand"><i class="ti ti-sparkles"></i> <span id="appTitle">Agent onboarding</span></div>
+        <div class="pct"><span id="pctLabel">Setup</span> <b id="pctNum">0%</b></div>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div id="goalHint" style="font-size:11.5px;color:var(--muted);margin-top:7px"></div>
+    </div>
+    <div class="hero" id="hero">
+      <div class="avwrap" id="avBox"></div>
+      <div class="speech"><span class="who" id="spWho">Agent</span><span id="spText">...</span></div>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="nav">
+      <button class="btn ghost" id="backBtn"><i class="ti ti-arrow-left"></i> Back</button>
+      <button class="btn primary" id="nextBtn">Start <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+<script>
+// __AGENT_ONBOARDING_CONFIG_START__
+var DEFAULT_CONFIG = {
+  "agent": { "name": "Ari", "domain": "Growth marketing for a consumer brand", "accent": "#7A5CE0", "appTitle": "Agent onboarding", "brandLabel": "your brand" },
+  "intro": { "title": "Wake up your agent", "body": "Give it a name, a personality, and the context it needs. A few steps and your new teammate is ready.", "stats": [["7", "build steps"], ["1st person", "conversational"], ["∞", "reconfigurable"]] },
+  "voices": [
+    { "id": "trust", "title": "Trustworthy & precise", "desc": "Accurate, calm tone", "icon": "ti-shield-check", "color": "#3B5BDB", "mood": "calm", "archetype": "Strategist", "quote": "I prove it with data, not gut feel." },
+    { "id": "trendy", "title": "Friendly & on-trend", "desc": "Casual, energetic tone", "icon": "ti-mood-smile", "color": "#E26FA6", "mood": "happy", "archetype": "Creator", "quote": "I know what's resonating right now." },
+    { "id": "warm", "title": "Warm & thoughtful", "desc": "Gentle, considered tone", "icon": "ti-sparkles", "color": "#8B6FE2", "mood": "gentle", "archetype": "Storyteller", "quote": "I find the line that moves people." },
+    { "id": "bold", "title": "Bold & direct", "desc": "Sharp, no fluff", "icon": "ti-bolt", "color": "#E08A2B", "mood": "bold", "archetype": "Closer", "quote": "Straight to results, no noise." }
+  ],
+  "memory": [
+    { "id": "site", "title": "Website / docs", "desc": "Analyze your pages", "icon": "ti-world" },
+    { "id": "review", "title": "Customer reviews", "desc": "Extract pain points", "icon": "ti-star" },
+    { "id": "comp", "title": "Competitors", "desc": "Positioning analysis", "icon": "ti-target" },
+    { "id": "guide", "title": "Brand guidelines", "desc": "Tone & rules", "icon": "ti-book-2" }
+  ],
+  "skills": [
+    { "id": "research", "title": "Research", "icon": "ti-search" },
+    { "id": "persona", "title": "Persona generation", "icon": "ti-users" },
+    { "id": "creative", "title": "Copy & image generation", "icon": "ti-photo" },
+    { "id": "analyze", "title": "Performance analysis", "icon": "ti-chart-line" }
+  ],
+  "tools": [
+    { "id": "meta", "title": "Meta Ads", "icon": "ti-brand-meta" },
+    { "id": "slack", "title": "Slack", "icon": "ti-brand-slack" },
+    { "id": "figma", "title": "Figma", "icon": "ti-brand-figma" }
+  ],
+  "autonomy": {
+    "default": 2, "nudgeThreshold": 0.85,
+    "levels": [
+      { "title": "Observe & suggest", "desc": "Insight only, no action." },
+      { "title": "Propose with approval", "desc": "Shows a plan; acts only after your go-ahead.", "recommended": true },
+      { "title": "Act with notification", "desc": "Acts within approved scope, reports after." },
+      { "title": "Act autonomously", "desc": "Runs low-risk tasks on its own." }
+    ]
+  },
+  "tasks": [
+    { "id": "research", "title": "Start with research", "icon": "ti-search" },
+    { "id": "persona", "title": "Derive personas & value props", "icon": "ti-users" },
+    { "id": "creative", "title": "Generate 3 first drafts", "icon": "ti-photo" }
+  ]
+};
+var ONBOARDING_CONFIG = DEFAULT_CONFIG;
+// __AGENT_ONBOARDING_CONFIG_END__
+
+(function(){
+  var CFG = (typeof ONBOARDING_CONFIG !== "undefined" && ONBOARDING_CONFIG) ? ONBOARDING_CONFIG : DEFAULT_CONFIG;
+  var root=document.querySelector('.aow');
+  // theme
+  function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+  function rgba(h,a){var c=hex2rgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'}
+  function darken(h,f){var c=hex2rgb(h).map(function(x){return Math.round(x*f)});return 'rgb('+c[0]+','+c[1]+','+c[2]+')'}
+  var accent=(CFG.agent&&CFG.agent.accent)||"#7A5CE0";
+  root.style.setProperty('--accent',accent);
+  root.style.setProperty('--accent2',darken(accent,.82));
+  root.style.setProperty('--accent-soft',rgba(accent,.10));
+  root.style.setProperty('--accent-line',rgba(accent,.35));
+  document.getElementById('appTitle').textContent=(CFG.agent&&CFG.agent.appTitle)||"Agent onboarding";
+
+  var voices=CFG.voices||[], memory=CFG.memory||[], skills=CFG.skills||[], tools=CFG.tools||[], tasks=CFG.tasks||[];
+  var autoCfg=CFG.autonomy||{levels:[{title:"Propose with approval",desc:"",recommended:true}],default:1};
+  var levels=autoCfg.levels||[];
+  var custom=CFG.customSteps||[];
+  var S={name:"",voice:null,memory:[],skills:[],tools:[],autonomy:autoCfg.default||1,task:null};
+  custom.forEach(function(cs){ S[cs.field] = cs.kind==="multi" ? [] : null; });
+  var expand={};
+
+  // i18n: English defaults, overridable via CFG.copy
+  var TXT={
+    setup:"Setup", stepsToResult:"{n} steps to your first result", lastStep:"Last step before your first result",
+    agent:"Agent",
+    nameTitle:"Name your agent", nameSub:"Naming it turns a tool into a teammate.", nameLabel:"Agent name",
+    voiceQ:"Choose a personality", voiceSub:"This sets the agent's tone — and its face above changes with it.",
+    voiceNote:"Regardless of tone, the agent never crosses the hard boundaries you set in its SOUL.",
+    memoryQ:"What should it remember?", memorySub:"The more you connect, the smarter it gets. (multi-select)",
+    skillsQ:"What abilities to equip?", skillsSub:"These become the agent's skills. (multi-select)",
+    toolsQ:"Which tools to connect?", toolsSub:"Least privilege; irreversible actions always need approval. (multi-select)",
+    toolsNote:"Irreversible actions (send, delete, spend, publish) always require a preview and approval.",
+    autonomyTitle:"How much to delegate?", autonomySub:"Autonomy is a dial, not a switch. Start conservative and raise it as trust builds.",
+    level:"Level", recommended:"recommended start",
+    nudge:"Once proposal acceptance passes {thr}%, the agent will suggest moving up a level.",
+    taskQ:"Pick the first task", taskSub:"No blank canvas — start with something it can win at.",
+    showMore:"Show {n} more",
+    start:"Start", next:"Next", back:"Back", startTask:"Start first task", restart:"Restart",
+    hired:"Hired", oneClick:"Your first result is one click away.",
+    lPersonality:"Personality", lAutonomy:"Autonomy", lKnowledge:"Knowledge", lTools:"Tools", lSkills:"Skills", lFirstTask:"First task",
+    bResearch:"Research", bSkills:"Skills", bReach:"Reach", bAutonomy:"Autonomy",
+    spNameNew:"You woke me up. What should you call me?", spNameDone:"{n}... nice to meet you!",
+    spVoice:"Great — I'll be {t}.", spSingle:"Let's set this up together.", spMulti:"Pick as many as you like.",
+    spAuto:"How much do you trust me? We can grow into it.",
+    saving:"Saving…", saved:"Saved", retry:"Retry"
+  };
+  var L=Object.assign({},TXT,CFG.copy||{});
+  function fmt(s,o){o=o||{};return (''+s).replace(/\{(\w+)\}/g,function(_,k){return o[k]!=null?o[k]:''})}
+
+  // build dynamic step list
+  var DEFS=[{k:"name",key:"name"}];
+  if(voices.length)DEFS.push({k:"single",field:"voice",items:voices,q:L.voiceQ,sub:L.voiceSub,note:L.voiceNote,key:"voice"});
+  if(memory.length)DEFS.push({k:"multi",field:"memory",items:memory,q:L.memoryQ,sub:L.memorySub,key:"memory"});
+  if(skills.length)DEFS.push({k:"multi",field:"skills",items:skills,q:L.skillsQ,sub:L.skillsSub,key:"skills"});
+  if(tools.length)DEFS.push({k:"multi",field:"tools",items:tools,q:L.toolsQ,sub:L.toolsSub,note:L.toolsNote,key:"tools"});
+  DEFS.push({k:"autonomy",key:"autonomy"});
+  if(tasks.length)DEFS.push({k:"single",field:"task",items:tasks,q:L.taskQ,sub:L.taskSub,key:"task"});
+  // insert any custom single/multi steps declared in config, placed after `cs.after` (default: name)
+  custom.forEach(function(cs){
+    var def={k:cs.kind==="multi"?"multi":"single",field:cs.field,items:cs.items||[],q:cs.q||"",sub:cs.sub||"",note:cs.note,custom:true,cellLabel:cs.cellLabel||cs.label,key:cs.field};
+    var after=cs.after||"name", at=-1;
+    for(var i=0;i<DEFS.length;i++){if(DEFS[i].key===after)at=i;}
+    DEFS.splice(at<0?DEFS.length:at+1,0,def);
+  });
+  var BUILD=DEFS.length;
+  var step=0; // 0 = intro, 1..BUILD = DEFS, BUILD+1 = done
+
+  function $(id){return document.getElementById(id)}
+  function esc(s){return (''+s).replace(/</g,"&lt;")}
+  function find(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null}
+  function vinfo(){var v=find(voices,S.voice);return v?{col:v.color||accent,mood:v.mood||"calm"}:{col:"#B7B0C6",mood:"sleep"}}
+
+  function avatarSVG(size){
+    var c=vinfo(), col=c.col, soft=rgba(col,.18), dark=darken(col,.55), mood=c.mood;
+    var nSkill=S.skills.length, nTool=S.tools.filter(function(id){return !!find(tools,id)}).length;
+    var antR=(3+Math.min(3,nSkill*0.4)).toFixed(1), aura=42+Math.min(6,nSkill);
+    var eyes,mouth,extra="";
+    if(mood==="sleep"){
+      eyes='<path d="M34 47 q4 4 8 0" fill="none" stroke="'+dark+'" stroke-width="2.4" stroke-linecap="round"/><path d="M58 47 q4 4 8 0" fill="none" stroke="'+dark+'" stroke-width="2.4" stroke-linecap="round"/>';
+      mouth='<path d="M44 60 q6 3 12 0" fill="none" stroke="'+dark+'" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if(mood==="gentle"){
+      eyes='<path d="M33 48 q5 -5 10 0" fill="none" stroke="'+dark+'" stroke-width="2.6" stroke-linecap="round"/><path d="M57 48 q5 -5 10 0" fill="none" stroke="'+dark+'" stroke-width="2.6" stroke-linecap="round"/>';
+      mouth='<path d="M43 60 q7 5 14 0" fill="none" stroke="'+dark+'" stroke-width="2.6" stroke-linecap="round"/>';
+      extra='<circle cx="34" cy="58" r="4" fill="'+col+'" opacity=".35"/><circle cx="66" cy="58" r="4" fill="'+col+'" opacity=".35"/>';
+    } else if(mood==="happy"){
+      eyes='<circle cx="38" cy="48" r="5.4" fill="'+dark+'"/><circle cx="62" cy="48" r="5.4" fill="'+dark+'"/><circle cx="40" cy="46" r="1.8" fill="#fff"/><circle cx="64" cy="46" r="1.8" fill="#fff"/>';
+      mouth='<path d="M41 58 q9 10 18 0 z" fill="'+dark+'"/>';
+      extra='<circle cx="33" cy="58" r="4" fill="'+col+'" opacity=".4"/><circle cx="67" cy="58" r="4" fill="'+col+'" opacity=".4"/>';
+    } else if(mood==="bold"){
+      eyes='<rect x="33" y="46" width="11" height="4" rx="2" fill="'+dark+'"/><rect x="56" y="46" width="11" height="4" rx="2" fill="'+dark+'"/>';
+      mouth='<path d="M42 62 q10 4 16 -2" fill="none" stroke="'+dark+'" stroke-width="2.8" stroke-linecap="round"/>';
+    } else {
+      eyes='<circle cx="38" cy="48" r="4.6" fill="'+dark+'"/><circle cx="62" cy="48" r="4.6" fill="'+dark+'"/><circle cx="39.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="46.5" r="1.5" fill="#fff"/>';
+      mouth='<path d="M43 60 q7 4 14 0" fill="none" stroke="'+dark+'" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+    var dots="";
+    for(var i=0;i<nTool;i++){var ang=-90+i*(360/Math.max(1,nTool));var x=50+46*Math.cos(ang*Math.PI/180);var y=50+46*Math.sin(ang*Math.PI/180);dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="'+col+'"/>';}
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<circle cx="50" cy="50" r="'+aura+'" fill="'+soft+'"/>'+dots+
+      '<line x1="50" y1="20" x2="50" y2="11" stroke="'+dark+'" stroke-width="2.4"/>'+
+      '<circle cx="50" cy="9" r="'+antR+'" fill="'+col+'"/>'+
+      '<rect x="22" y="22" width="56" height="54" rx="18" fill="'+col+'"/>'+
+      '<rect x="22" y="22" width="56" height="54" rx="18" fill="none" stroke="'+dark+'" stroke-width="2" opacity=".5"/>'+
+      eyes+mouth+extra+'</svg>';
+  }
+
+  function optHTML(o,on,multi){
+    var ic=o.icon||"ti-point";
+    return '<button class="opt" data-id="'+o.id+'" data-on="'+(on?1:0)+'"><span class="ic"><i class="ti '+ic+'"></i></span><span><span class="ti-tt">'+esc(o.title)+'</span>'+(o.desc?'<span class="ti-ds">'+esc(o.desc)+'</span>':'')+'</span><span class="pick" style="'+(multi?'border-radius:6px':'')+'"><i class="ti ti-check"></i></span></button>';
+  }
+
+  function render(){
+    setHero();
+    var st=$("stage"), h="";
+    if(step===0){
+      var intro=CFG.intro||{title:"Wake up your agent",body:"",stats:[]};
+      h='<div class="center"><h1 class="q" style="font-size:22px">'+esc(intro.title)+'</h1><p class="sub" style="max-width:440px;margin:8px auto 0">'+esc(intro.body||"")+'</p>';
+      if(intro.stats&&intro.stats.length){h+='<div class="strip">'+intro.stats.map(function(s){return '<div class="scell"><div class="sv">'+esc(s[0])+'</div><div class="sk">'+esc(s[1])+'</div></div>'}).join("")+'</div>';}
+      h+='</div>';
+      st.innerHTML=h;wireNav();updateTop();return;
+    }
+    if(step===BUILD+1){renderDone(st);wireNav();updateTop();return;}
+    var d=DEFS[step-1];
+    if(d.k==="name"){
+      h='<h1 class="q">'+esc(L.nameTitle)+'</h1><p class="sub">'+esc(L.nameSub)+'</p>';
+      h+='<div class="field"><label>'+esc(L.nameLabel)+'</label><input id="nameIn" maxlength="24" placeholder="'+esc((CFG.agent&&CFG.agent.name)||"Ari")+'" value="'+esc(S.name)+'"></div>';
+    } else if(d.k==="single"){
+      h='<h1 class="q">'+esc(d.q)+'</h1><p class="sub">'+esc(d.sub)+'</p>';
+      h+='<div class="opts'+(d.items.length>3?' two':'')+'">'+d.items.map(function(o){return optHTML(o,S[d.field]===o.id,false)}).join("")+'</div>';
+      if(d.note)h+='<div class="note safe"><i class="ti ti-shield-half"></i><span>'+esc(d.note)+'</span></div>';
+    } else if(d.k==="multi"){
+      h='<h1 class="q">'+esc(d.q)+'</h1><p class="sub">'+esc(d.sub)+'</p>';
+      var sel=S[d.field];
+      // Hick's Law: when a step has many options, show the core set first and tuck the rest behind "show more".
+      var hasCore=d.items.some(function(o){return o.core});
+      var shown=d.items.filter(function(o){return !hasCore||expand[d.field]||o.core||sel.indexOf(o.id)>=0});
+      var hidden=d.items.length-shown.length;
+      h+='<div class="opts">'+shown.map(function(o){return optHTML(o,sel.indexOf(o.id)>=0,true)}).join("")+'</div>';
+      if(hidden>0)h+='<button class="morebtn" data-more="'+d.field+'" style="margin-top:8px;width:100%;background:none;border:1.5px dashed var(--line2);border-radius:var(--r);padding:9px;font-family:inherit;font-size:13px;color:var(--muted);cursor:pointer"><i class="ti ti-plus"></i> '+esc(fmt(L.showMore,{n:hidden}))+'</button>';
+      if(d.note)h+='<div class="note safe"><i class="ti ti-lock"></i><span>'+esc(d.note)+'</span></div>';
+    } else if(d.k==="autonomy"){
+      var a=levels[S.autonomy-1]||{title:"",desc:""};
+      h='<h1 class="q">'+esc(L.autonomyTitle)+'</h1><p class="sub">'+esc(L.autonomySub)+'</p>';
+      h+='<div class="dial"><input type="range" id="autoR" min="1" max="'+levels.length+'" step="1" value="'+S.autonomy+'"><div class="ticks">'+levels.map(function(x,i){return '<span class="'+(i===S.autonomy-1?'on':'')+'">'+(i+1)+'</span>'}).join("")+'</div></div>';
+      h+='<div class="lvlcard"><div class="lv">'+esc(L.level)+' '+S.autonomy+(a.recommended?'<span class="rec">'+esc(L.recommended)+'</span>':'')+'</div><div class="lt">'+esc(a.title)+'</div><div class="ld">'+esc(a.desc)+'</div></div>';
+      var thr=Math.round((autoCfg.nudgeThreshold||0.85)*100);
+      h+='<div class="note"><i class="ti ti-trending-up"></i><span>'+esc(fmt(L.nudge,{thr:thr}))+'</span></div>';
+    }
+    st.innerHTML=h;wireStage(d);wireNav();updateTop();
+  }
+
+  function setHero(){
+    var hero=$("hero");
+    if(step===0||step===BUILD+1){hero.style.display="none";return;}
+    hero.style.display="flex";
+    $("avBox").innerHTML=avatarSVG(64);
+    var nm=S.name.trim();
+    $("spWho").textContent=nm||L.agent;
+    var d=DEFS[step-1], txt="";
+    if(d.k==="name")txt=nm?fmt(L.spNameDone,{n:nm}):L.spNameNew;
+    else if(d.k==="single"&&d.field==="voice"&&S.voice){var v=find(voices,S.voice);txt=fmt(L.spVoice,{t:v.title});}
+    else if(d.k==="single")txt=L.spSingle;
+    else if(d.k==="multi")txt=L.spMulti;
+    else if(d.k==="autonomy")txt=L.spAuto;
+    $("spText").textContent=txt;
+  }
+
+  function stats(){
+    var pct=function(sel,tot){return tot?Math.max(10,Math.round(sel/tot*100)):10};
+    return {
+      knowledge: pct(S.memory.length, memory.length),
+      skills: pct(S.skills.length, skills.length),
+      reach: pct(S.tools.length, tools.length),
+      autonomy: Math.round(S.autonomy/Math.max(1,levels.length)*100)
+    };
+  }
+
+  function renderDone(st){
+    $("hero").style.display="none";
+    var v=find(voices,S.voice)||{archetype:"All-rounder",quote:"Let's get to work.",title:""};
+    var a=levels[S.autonomy-1]||{title:""};
+    var nm=S.name.trim()||((CFG.agent&&CFG.agent.name)||"Ari");
+    var sk=S.skills.map(function(id){return find(skills,id).title}).slice(0,4).join(" · ")||"basics";
+    var stt=stats();
+    var customCells=custom.filter(function(cs){return cs.kind!=="multi"&&S[cs.field]}).map(function(cs){var it=find(cs.items||[],S[cs.field]);return '<div class="cell"><div class="k">'+esc(cs.cellLabel||cs.q||cs.field)+'</div><div class="v">'+esc(it?it.title:'')+'</div></div>'}).join("");
+    function bar(l,val){return '<div class="brow"><span class="bl">'+l+'</span><span class="btrack"><i style="width:'+val+'%"></i></span><span class="bv">'+val+'</span></div>'}
+    st.innerHTML='<div class="center"><div style="margin-bottom:6px">'+avatarSVG(108)+'</div>'+
+      '<div class="badge-hire"><i class="ti ti-confetti"></i> '+esc(L.hired)+'</div>'+
+      '<div class="arche">'+esc(v.archetype||L.agent)+'</div>'+
+      '<div class="pname">'+esc(nm)+'</div>'+
+      (v.quote?'<p class="pquote">"'+esc(v.quote)+'"</p>':'')+
+      '<div class="bars">'+bar(L.bResearch,stt.knowledge)+bar(L.bSkills,stt.skills)+bar(L.bReach,stt.reach)+bar(L.bAutonomy,stt.autonomy)+'</div>'+
+      '<div class="sheet2"><div class="cell"><div class="k">'+esc(L.lPersonality)+'</div><div class="v">'+esc(v.title||"—")+'</div></div><div class="cell"><div class="k">'+esc(L.lAutonomy)+'</div><div class="v">L'+S.autonomy+' · '+esc(a.title)+'</div></div><div class="cell"><div class="k">'+esc(L.lKnowledge)+'</div><div class="v">'+S.memory.length+'</div></div><div class="cell"><div class="k">'+esc(L.lTools)+'</div><div class="v">'+S.tools.length+'</div></div>'+customCells+'</div>'+
+      '<div class="cell" style="max-width:460px;margin:9px auto 0;text-align:left"><div class="k">'+esc(L.lSkills)+'</div><div class="v" style="font-weight:400;font-size:13px;color:var(--muted)">'+esc(sk)+'</div></div>'+
+      (S.task?'<div class="mission"><div class="k"><i class="ti ti-flag"></i> '+esc(L.lFirstTask)+'</div><div class="v">"'+esc(find(tasks,S.task).title)+'"</div></div>':'')+
+      '<p class="pquote" style="margin-top:12px;color:var(--accent2)">'+esc(L.oneClick)+'</p>'+
+      '</div>';
+  }
+
+  function wireStage(d){
+    var inp=$("nameIn");if(inp){inp.addEventListener("input",function(){S.name=inp.value;updateTop();$("spWho").textContent=S.name.trim()||"Agent"})}
+    var r=$("autoR");if(r){r.addEventListener("input",function(){S.autonomy=parseInt(r.value,10);render()})}
+    var btns=root.querySelectorAll(".opt[data-id]");
+    for(var i=0;i<btns.length;i++){btns[i].addEventListener("click",function(){onPick(d,this.getAttribute("data-id"))})}
+    var mb=root.querySelector(".morebtn");if(mb){mb.addEventListener("click",function(){expand[this.getAttribute("data-more")]=true;render()})}
+  }
+  function onPick(d,id){
+    if(d.k==="single"){S[d.field]=id}
+    else if(d.k==="multi"){var arr=S[d.field],k=arr.indexOf(id);if(k>=0)arr.splice(k,1);else arr.push(id)}
+    render();
+  }
+  function canNext(){
+    if(step===0||step===BUILD+1)return true;
+    var d=DEFS[step-1];
+    if(d.k==="single")return !!S[d.field];
+    return true;
+  }
+  function wireNav(){
+    var back=$("backBtn"),next=$("nextBtn");back.style.visibility=step===0?"hidden":"visible";
+    if(step===0){next.innerHTML=esc(L.start)+' <i class="ti ti-sparkles"></i>';}
+    else if(step===BUILD+1){next.innerHTML=esc(L.startTask)+' <i class="ti ti-player-play"></i>';back.innerHTML='<i class="ti ti-refresh"></i> '+esc(L.restart);}
+    else{next.innerHTML=esc(L.next)+' <i class="ti ti-arrow-right"></i>';back.innerHTML='<i class="ti ti-arrow-left"></i> '+esc(L.back);}
+    next.disabled=!canNext();
+    next.onclick=function(){if(step===BUILD+1){startMission();return}if(step<BUILD+1){step++;render()}};
+    back.onclick=function(){if(step===BUILD+1){S={name:"",voice:null,memory:[],skills:[],tools:[],autonomy:autoCfg.default||1,task:null};expand={};step=0;render();return}if(step>0){step--;render()}};
+  }
+  function collectResult(){
+    var r={
+      agentName: S.name.trim() || ((CFG.agent&&CFG.agent.name) || ""),
+      persona: S.voice,
+      memory: S.memory.slice(),
+      skills: S.skills.slice(),
+      tools: S.tools.slice(),
+      autonomy: S.autonomy,
+      firstTask: S.task,
+      completedAt: new Date().toISOString()
+    };
+    custom.forEach(function(cs){ r[cs.field]=S[cs.field]; });
+    return r;
+  }
+  function startMission(){
+    var result=collectResult();
+    var nm=result.agentName||"Agent";
+    var task=S.task?find(tasks,S.task).title:"";
+    var msg="["+nm+"] starting first task: \""+task+"\". Show the plan first.";
+    var oc=CFG.onComplete;
+    // 1) If an endpoint is configured, persist the result to your backend.
+    if(oc&&oc.endpoint){
+      var btn=$("nextBtn"); btn.disabled=true; btn.innerHTML=esc(L.saving);
+      fetch(oc.endpoint,{method:oc.method||"POST",headers:Object.assign({"Content-Type":"application/json"},oc.headers||{}),body:JSON.stringify(result)})
+        .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status);
+          btn.disabled=false; btn.innerHTML=esc(L.saved)+' <i class="ti ti-check"></i>';
+          if(typeof window.onAgentHired==="function")window.onAgentHired(result,CFG); })
+        .catch(function(e){ btn.disabled=false; btn.innerHTML=esc(L.retry)+' <i class="ti ti-refresh"></i>';
+          alert("Could not reach "+oc.endpoint+": "+e.message); });
+      return;
+    }
+    // 2) Otherwise fall back to host hooks: chat sendPrompt, then an embed callback, then alert.
+    if(typeof sendPrompt==="function"){sendPrompt(msg)}
+    else if(typeof window.onAgentHired==="function"){window.onAgentHired(result,CFG)}
+    else {alert(msg)}
+  }
+  function updateTop(){
+    var prog=step===0?0:step>=BUILD+1?100:Math.round(step/BUILD*100);
+    $("pctNum").textContent=prog+"%";$("barFill").style.width=prog+"%";
+    var pl=$("pctLabel");if(pl)pl.textContent=L.setup;
+    var g=$("goalHint");
+    if(g){
+      if(step>=1&&step<=BUILD){var rem=BUILD-step+1;g.textContent=rem<=1?L.lastStep:fmt(L.stepsToResult,{n:rem});}
+      else g.textContent="";
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
